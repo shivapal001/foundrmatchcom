@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoundrMatch Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --black: #000; --white: #fff; --gray: #888;
+  --border: rgba(255,255,255,0.1); --bg: #060606;
+  --card: #0d0d0d; --green: #4ade80; --yellow: #facc15; --blue: #60a5fa; --red: #f87171;
+}
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--white); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+
+/* LOGIN */
+#loginScreen {
+  position: fixed; inset: 0; background: #000;
+  display: flex; align-items: center; justify-content: center; z-index: 999;
+}
+.login-box {
+  width: 380px; border: 1px solid var(--border); padding: 48px 40px;
+  background: #0a0a0a;
+}
+.login-box h1 { font-size: 28px; font-weight: 900; letter-spacing: -1.5px; margin-bottom: 6px; }
+.login-box p { font-size: 13px; color: var(--gray); margin-bottom: 32px; }
+.login-box input {
+  width: 100%; background: #111; border: 1px solid var(--border);
+  color: var(--white); padding: 14px 16px; font-size: 14px;
+  font-family: 'Inter', sans-serif; outline: none; margin-bottom: 12px;
+}
+.login-box input:focus { border-color: rgba(255,255,255,0.3); }
+.login-btn {
+  width: 100%; background: var(--white); color: var(--black);
+  border: none; padding: 14px; font-size: 14px; font-weight: 700;
+  cursor: pointer; font-family: 'Inter', sans-serif; transition: opacity 0.2s;
+}
+.login-btn:hover { opacity: 0.85; }
+.login-error { font-size: 12px; color: var(--red); margin-top: 10px; display: none; }
+
+/* LAYOUT */
+.admin-layout { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+
+/* SIDEBAR */
+.sidebar {
+  border-right: 1px solid var(--border); padding: 28px 0;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  background: #050505;
+}
+.sidebar-logo { padding: 0 24px 28px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+.sidebar-logo span { font-size: 16px; font-weight: 900; letter-spacing: -0.5px; }
+.sidebar-logo small { display: block; font-size: 10px; color: var(--gray); margin-top: 2px; letter-spacing: 1px; text-transform: uppercase; }
+.sidebar-nav { list-style: none; }
+.sidebar-nav li a {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 24px; text-decoration: none;
+  color: var(--gray); font-size: 13px; font-weight: 500;
+  transition: all 0.15s; cursor: pointer; border: none; background: none;
+  width: 100%;
+}
+.sidebar-nav li a:hover, .sidebar-nav li a.active {
+  color: var(--white); background: rgba(255,255,255,0.04);
+}
+.sidebar-nav li a .icon { font-size: 15px; }
+
+/* MAIN */
+.main-content { padding: 40px 48px; max-width: 1200px; }
+
+/* STATS CARDS */
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 40px; }
+.stat-card {
+  background: var(--card); border: 1px solid var(--border);
+  padding: 24px; display: flex; flex-direction: column; gap: 8px;
+}
+.stat-card-num { font-size: 36px; font-weight: 900; letter-spacing: -2px; }
+.stat-card-label { font-size: 11px; color: var(--gray); text-transform: uppercase; letter-spacing: 1.5px; }
+.stat-card-num.green { color: var(--green); }
+.stat-card-num.yellow { color: var(--yellow); }
+.stat-card-num.blue { color: var(--blue); }
+
+/* SECTION HEADER */
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.section-header h2 { font-size: 20px; font-weight: 800; letter-spacing: -0.8px; }
+
+/* FILTERS */
+.filters { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+.filter-btn {
+  background: transparent; border: 1px solid var(--border);
+  color: var(--gray); padding: 7px 16px; font-size: 12px;
+  font-weight: 600; cursor: pointer; font-family: 'Inter', sans-serif;
+  transition: all 0.15s; letter-spacing: 0.5px;
+}
+.filter-btn.active { background: var(--white); color: var(--black); border-color: var(--white); }
+.filter-btn:hover:not(.active) { color: var(--white); border-color: rgba(255,255,255,0.3); }
+.search-input {
+  background: var(--card); border: 1px solid var(--border);
+  color: var(--white); padding: 8px 14px; font-size: 13px;
+  font-family: 'Inter', sans-serif; outline: none; margin-left: auto;
+  width: 220px;
+}
+.search-input:focus { border-color: rgba(255,255,255,0.3); }
+
+/* TABLE */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th {
+  text-align: left; padding: 10px 16px;
+  font-size: 10px; font-weight: 700; color: #555;
+  text-transform: uppercase; letter-spacing: 1.5px;
+  border-bottom: 1px solid var(--border);
+}
+tbody tr {
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  transition: background 0.1s;
+}
+tbody tr:hover { background: rgba(255,255,255,0.03); }
+tbody td { padding: 14px 16px; color: #ccc; vertical-align: middle; }
+tbody td:first-child { color: var(--white); font-weight: 600; }
+
+.badge {
+  display: inline-block; padding: 3px 10px;
+  font-size: 10px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; border-radius: 2px;
+}
+.badge-pending { background: rgba(250,204,21,0.12); color: var(--yellow); }
+.badge-matched { background: rgba(96,165,250,0.12); color: var(--blue); }
+.badge-introduced { background: rgba(74,222,128,0.12); color: var(--green); }
+
+.skills-list { display: flex; flex-wrap: wrap; gap: 4px; }
+.skill-pill {
+  background: rgba(255,255,255,0.07); color: #aaa;
+  padding: 2px 8px; font-size: 11px; border-radius: 2px;
+}
+
+.action-btn {
+  background: none; border: 1px solid var(--border);
+  color: var(--gray); padding: 5px 10px; font-size: 11px;
+  cursor: pointer; font-family: 'Inter', sans-serif;
+  transition: all 0.15s; margin-right: 4px;
+}
+.action-btn:hover { color: var(--white); border-color: rgba(255,255,255,0.3); }
+.action-btn.danger:hover { color: var(--red); border-color: rgba(248,113,113,0.3); }
+
+/* MODAL */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.85); z-index: 200;
+  align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: #0f0f0f; border: 1px solid var(--border);
+  width: 90%; max-width: 620px; max-height: 85vh;
+  overflow-y: auto; padding: 40px;
+}
+.modal h3 { font-size: 22px; font-weight: 800; letter-spacing: -1px; margin-bottom: 24px; }
+.modal-field { margin-bottom: 20px; }
+.modal-field label { display: block; font-size: 10px; font-weight: 700; color: #555; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px; }
+.modal-field p { font-size: 14px; color: #ccc; line-height: 1.6; }
+.modal-field select, .modal-field textarea {
+  width: 100%; background: #111; border: 1px solid var(--border);
+  color: var(--white); padding: 12px 14px; font-size: 13px;
+  font-family: 'Inter', sans-serif; outline: none;
+}
+.modal-field select:focus, .modal-field textarea:focus { border-color: rgba(255,255,255,0.3); }
+.modal-field textarea { min-height: 80px; resize: vertical; }
+.modal-actions { display: flex; gap: 10px; margin-top: 24px; }
+.modal-save {
+  background: var(--white); color: var(--black); border: none;
+  padding: 12px 24px; font-size: 13px; font-weight: 700;
+  cursor: pointer; font-family: 'Inter', sans-serif;
+}
+.modal-close-btn {
+  background: transparent; color: var(--white);
+  border: 1px solid var(--border); padding: 12px 24px;
+  font-size: 13px; cursor: pointer; font-family: 'Inter', sans-serif;
+}
+
+/* TABS */
+.tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 32px; }
+.tab-btn {
+  background: none; border: none; color: var(--gray);
+  padding: 12px 20px; font-size: 13px; font-weight: 600;
+  cursor: pointer; font-family: 'Inter', sans-serif;
+  border-bottom: 2px solid transparent; transition: all 0.15s;
+}
+.tab-btn.active { color: var(--white); border-bottom-color: var(--white); }
+
+/* WAITLIST TABLE */
+.waitlist-email { font-size: 13px; }
+.waitlist-date { font-size: 12px; color: var(--gray); }
+
+/* EMPTY STATE */
+.empty-state {
+  text-align: center; padding: 80px 40px;
+  color: #444; font-size: 14px;
+}
+.empty-state h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; color: #555; }
+
+/* LOADING */
+.loading { text-align: center; padding: 60px; color: #444; font-size: 13px; }
+
+/* EXPORT BTN */
+.export-btn {
+  background: transparent; border: 1px solid var(--border);
+  color: var(--gray); padding: 8px 16px; font-size: 12px; font-weight: 600;
+  cursor: pointer; font-family: 'Inter', sans-serif; transition: all 0.15s;
+}
+.export-btn:hover { color: var(--white); border-color: rgba(255,255,255,0.3); }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 32px; right: 32px;
+  background: #1a1a1a; border: 1px solid var(--border);
+  padding: 14px 20px; font-size: 13px; color: var(--white);
+  z-index: 9999; transform: translateY(20px); opacity: 0;
+  transition: all 0.3s;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+@media (max-width: 768px) {
+  .admin-layout { grid-template-columns: 1fr; }
+  .sidebar { height: auto; position: static; }
+  .main-content { padding: 24px 20px; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <h1>foundrMatch</h1>
+    <p>admin panel — restricted access</p>
+    <input type="password" id="adminKeyInput" placeholder="enter admin key" onkeypress="if(event.key==='Enter')login()">
+    <button class="login-btn" onclick="login()">access admin →</button>
+    <div class="login-error" id="loginError">incorrect key. try again.</div>
+  </div>
+</div>
+
+<!-- ADMIN LAYOUT -->
+<div class="admin-layout" id="adminApp" style="display:none">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span>foundrMatch</span>
+      <small>admin panel</small>
+    </div>
+    <ul class="sidebar-nav">
+      <li><a class="active" onclick="showTab('profiles')"><span class="icon">👤</span> profiles</a></li>
+      <li><a onclick="showTab('waitlist')"><span class="icon">📋</span> waitlist</a></li>
+      <li><a href="/" target="_blank"><span class="icon">↗</span> view site</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+    <!-- DASHBOARD -->
+    <div id="tab-profiles">
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card"><span class="stat-card-num" id="s-total">—</span><span class="stat-card-label">total profiles</span></div>
+        <div class="stat-card"><span class="stat-card-num yellow" id="s-pending">—</span><span class="stat-card-label">pending review</span></div>
+        <div class="stat-card"><span class="stat-card-num blue" id="s-matched">—</span><span class="stat-card-label">matched</span></div>
+        <div class="stat-card"><span class="stat-card-num green" id="s-introduced">—</span><span class="stat-card-label">introduced</span></div>
+      </div>
+
+      <div class="section-header">
+        <h2>all profiles</h2>
+        <button class="export-btn" onclick="exportCSV()">export CSV</button>
+      </div>
+
+      <div class="filters">
+        <button class="filter-btn active" onclick="filterProfiles('all', this)">all</button>
+        <button class="filter-btn" onclick="filterProfiles('pending', this)">pending</button>
+        <button class="filter-btn" onclick="filterProfiles('matched', this)">matched</button>
+        <button class="filter-btn" onclick="filterProfiles('introduced', this)">introduced</button>
+        <input class="search-input" type="text" id="searchInput" placeholder="search name, email, skills..." oninput="renderProfiles()">
+      </div>
+
+      <div class="table-wrap">
+        <div id="profilesTable"><div class="loading">loading profiles...</div></div>
+      </div>
+    </div>
+
+    <!-- WAITLIST TAB -->
+    <div id="tab-waitlist" style="display:none">
+      <div class="section-header">
+        <h2>waitlist</h2>
+        <button class="export-btn" onclick="exportWaitlistCSV()">export CSV</button>
+      </div>
+      <div class="table-wrap">
+        <div id="waitlistTable"><div class="loading">loading waitlist...</div></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="modal-overlay" id="profileModal">
+  <div class="modal">
+    <h3 id="modalName">profile</h3>
+    <div id="modalContent"></div>
+    <div class="modal-actions">
+      <button class="modal-save" onclick="saveProfile()">save changes</button>
+      <button class="modal-close-btn" onclick="closeModal()">close</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+let adminKey = '';
+let allProfiles = [];
+let allWaitlist = [];
+let currentFilter = 'all';
+let editingId = null;
+
+// ── LOGIN ──
+function login() {
+  const key = document.getElementById('adminKeyInput').value.trim();
+  if (!key) return;
+  adminKey = key;
+  loadData();
+}
+
+document.getElementById('adminKeyInput').addEventListener('keypress', e => {
+  if (e.key === 'Enter') login();
+});
+
+// ── LOAD DATA ──
+async function loadData() {
+  try {
+    const res = await fetch('/api/admin-profiles', {
+      headers: { 'x-admin-key': adminKey }
+    });
+    if (res.status === 401) {
+      document.getElementById('loginError').style.display = 'block';
+      adminKey = '';
+      return;
+    }
+    const data = await res.json();
+    allProfiles = data.profiles || [];
+
+    document.getElementById('s-total').textContent = data.stats.total;
+    document.getElementById('s-pending').textContent = data.stats.pending;
+    document.getElementById('s-matched').textContent = data.stats.matched;
+    document.getElementById('s-introduced').textContent = data.stats.introduced;
+
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('adminApp').style.display = 'grid';
+    renderProfiles();
+  } catch {
+    document.getElementById('loginError').textContent = 'connection error. is the server running?';
+    document.getElementById('loginError').style.display = 'block';
+  }
+}
+
+async function loadWaitlist() {
+  if (allWaitlist.length > 0) { renderWaitlist(); return; }
+  try {
+    const res = await fetch('/api/admin-profiles?action=waitlist', {
+      headers: { 'x-admin-key': adminKey }
+    });
+    const data = await res.json();
+    allWaitlist = data.waitlist || [];
+    renderWaitlist();
+  } catch { showToast('failed to load waitlist'); }
+}
+
+// ── TABS ──
+function showTab(tab) {
+  document.querySelectorAll('[id^="tab-"]').forEach(el => el.style.display = 'none');
+  document.getElementById('tab-' + tab).style.display = 'block';
+  document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+  event.target.classList.add('active');
+  if (tab === 'waitlist') loadWaitlist();
+}
+
+// ── RENDER PROFILES ──
+function filterProfiles(status, btn) {
+  currentFilter = status;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderProfiles();
+}
+
+function renderProfiles() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  let filtered = allProfiles.filter(p => {
+    const matchStatus = currentFilter === 'all' || p.status === currentFilter;
+    const matchSearch = !search ||
+      p.name.toLowerCase().includes(search) ||
+      p.email.toLowerCase().includes(search) ||
+      (p.skills || []).join(' ').toLowerCase().includes(search) ||
+      (p.role || '').toLowerCase().includes(search) ||
+      (p.location || '').toLowerCase().includes(search);
+    return matchStatus && matchSearch;
+  });
+
+  if (filtered.length === 0) {
+    document.getElementById('profilesTable').innerHTML = `<div class="empty-state"><h3>no profiles found</h3><p>try a different filter or search</p></div>`;
+    return;
+  }
+
+  const html = `<table>
+    <thead><tr>
+      <th>name</th><th>email</th><th>role</th><th>skills</th>
+      <th>location</th><th>commitment</th><th>status</th><th>date</th><th>actions</th>
+    </tr></thead>
+    <tbody>
+      ${filtered.map(p => `<tr>
+        <td>${escHtml(p.name)}</td>
+        <td style="color:#888;font-size:12px">${escHtml(p.email)}</td>
+        <td style="color:#888;font-size:12px">${escHtml(p.role)}</td>
+        <td><div class="skills-list">${(p.skills||[]).slice(0,3).map(s => `<span class="skill-pill">${escHtml(s)}</span>`).join('')}${p.skills?.length > 3 ? `<span class="skill-pill">+${p.skills.length-3}</span>` : ''}</div></td>
+        <td style="color:#888;font-size:12px">${escHtml(p.location)}</td>
+        <td style="color:#888;font-size:12px">${shortCommitment(p.commitment)}</td>
+        <td><span class="badge badge-${p.status}">${p.status}</span></td>
+        <td style="color:#555;font-size:11px">${formatDate(p.createdAt)}</td>
+        <td>
+          <button class="action-btn" onclick="openModal('${p.id}')">edit</button>
+          <button class="action-btn danger" onclick="deleteProfile('${p.id}')">delete</button>
+        </td>
+      </tr>`).join('')}
+    </tbody>
+  </table>`;
+
+  document.getElementById('profilesTable').innerHTML = html;
+}
+
+// ── RENDER WAITLIST ──
+function renderWaitlist() {
+  if (allWaitlist.length === 0) {
+    document.getElementById('waitlistTable').innerHTML = `<div class="empty-state"><h3>waitlist is empty</h3><p>no signups yet</p></div>`;
+    return;
+  }
+  document.getElementById('waitlistTable').innerHTML = `
+    <table><thead><tr><th>#</th><th>email</th><th>joined</th></tr></thead>
+    <tbody>${allWaitlist.map((w, i) => `<tr>
+      <td style="color:#555">${i+1}</td>
+      <td class="waitlist-email">${escHtml(w.email)}</td>
+      <td class="waitlist-date">${formatDate(w.joinedAt)}</td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+// ── MODAL ──
+function openModal(id) {
+  editingId = id;
+  const p = allProfiles.find(x => x.id === id);
+  if (!p) return;
+
+  document.getElementById('modalName').textContent = p.name;
+  document.getElementById('modalContent').innerHTML = `
+    <div class="modal-field"><label>email</label><p>${escHtml(p.email)}</p></div>
+    <div class="modal-field"><label>role</label><p>${escHtml(p.role)} · ${escHtml(p.location)}</p></div>
+    <div class="modal-field"><label>skills</label><p>${(p.skills||[]).join(', ')}</p></div>
+    <div class="modal-field"><label>experience</label><p>${escHtml(p.experience)}</p></div>
+    <div class="modal-field"><label>stage</label><p>${escHtml(p.stage)}</p></div>
+    <div class="modal-field"><label>commitment</label><p>${escHtml(p.commitment)}</p></div>
+    <div class="modal-field"><label>looking for</label><p>${escHtml(p.lookingFor)}</p></div>
+    ${p.industry ? `<div class="modal-field"><label>industry</label><p>${escHtml(p.industry)}</p></div>` : ''}
+    ${p.bio ? `<div class="modal-field"><label>bio / what they're building</label><p>${escHtml(p.bio)}</p></div>` : ''}
+    <div class="modal-field">
+      <label>status</label>
+      <select id="modal-status">
+        <option value="pending" ${p.status==='pending'?'selected':''}>pending</option>
+        <option value="matched" ${p.status==='matched'?'selected':''}>matched</option>
+        <option value="introduced" ${p.status==='introduced'?'selected':''}>introduced</option>
+      </select>
+    </div>
+    <div class="modal-field">
+      <label>matched with (name or email)</label>
+      <input type="text" id="modal-matchedWith" value="${escHtml(p.matchedWith||'')}"
+        style="width:100%;background:#111;border:1px solid rgba(255,255,255,0.1);color:#fff;padding:12px 14px;font-size:13px;font-family:Inter,sans-serif;outline:none;">
+    </div>
+    <div class="modal-field">
+      <label>admin notes</label>
+      <textarea id="modal-notes">${escHtml(p.adminNotes||'')}</textarea>
+    </div>
+  `;
+  document.getElementById('profileModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('profileModal').classList.remove('open');
+  editingId = null;
+}
+
+async function saveProfile() {
+  if (!editingId) return;
+  const status = document.getElementById('modal-status').value;
+  const notes = document.getElementById('modal-notes').value;
+  const matchedWith = document.getElementById('modal-matchedWith').value;
+
+  try {
+    const res = await fetch('/api/admin-profiles', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': adminKey },
+      body: JSON.stringify({ id: editingId, status, notes, matchedWith }),
+    });
+    const data = await res.json();
+    if (data.success) {
+      const idx = allProfiles.findIndex(p => p.id === editingId);
+      if (idx > -1) allProfiles[idx] = data.profile;
+      closeModal();
+      renderProfiles();
+      updateStats();
+      showToast('profile updated');
+    }
+  } catch { showToast('failed to save'); }
+}
+
+async function deleteProfile(id) {
+  if (!confirm('delete this profile? this cannot be undone.')) return;
+  try {
+    const res = await fetch('/api/admin-profiles', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': adminKey },
+      body: JSON.stringify({ id }),
+    });
+    if ((await res.json()).success) {
+      allProfiles = allProfiles.filter(p => p.id !== id);
+      renderProfiles();
+      updateStats();
+      showToast('profile deleted');
+    }
+  } catch { showToast('failed to delete'); }
+}
+
+function updateStats() {
+  document.getElementById('s-total').textContent = allProfiles.length;
+  document.getElementById('s-pending').textContent = allProfiles.filter(p => p.status === 'pending').length;
+  document.getElementById('s-matched').textContent = allProfiles.filter(p => p.status === 'matched').length;
+  document.getElementById('s-introduced').textContent = allProfiles.filter(p => p.status === 'introduced').length;
+}
+
+// ── EXPORT ──
+function exportCSV() {
+  const headers = ['name','email','role','location','skills','experience','stage','industry','commitment','lookingFor','bio','status','matchedWith','adminNotes','createdAt'];
+  const rows = allProfiles.map(p => headers.map(h => {
+    const val = Array.isArray(p[h]) ? p[h].join('; ') : (p[h] || '');
+    return `"${String(val).replace(/"/g, '""')}"`;
+  }).join(','));
+  const csv = [headers.join(','), ...rows].join('\n');
+  download(csv, 'foundrmatch-profiles.csv', 'text/csv');
+}
+
+function exportWaitlistCSV() {
+  const rows = allWaitlist.map(w => `"${w.email}","${w.joinedAt}"`);
+  download(['email,joined_at', ...rows].join('\n'), 'foundrmatch-waitlist.csv', 'text/csv');
+}
+
+function download(content, filename, mime) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+  a.download = filename; a.click();
+}
+
+// ── UTILS ──
+function escHtml(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function formatDate(iso) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+}
+function shortCommitment(c) {
+  if (!c) return '—';
+  if (c.includes('full')) return 'full-time';
+  if (c.includes('part')) return 'part-time';
+  return 'exploring';
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+document.getElementById('profileModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeModal();
+});
+</script>
+</body>
+</html>

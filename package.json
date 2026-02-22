@@ -1,0 +1,16 @@
+{
+  "name": "foundrmatch",
+  "version": "1.0.0",
+  "description": "FoundrMatch - Co-founder matching platform",
+  "scripts": {
+    "dev": "netlify dev",
+    "build": "echo 'Static site - no build needed'"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^7.0.0",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "netlify-cli": "^17.0.0"
+  }
+}

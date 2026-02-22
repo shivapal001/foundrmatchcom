@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoundrMatch — find your co-founder</title>
+<meta name="description" content="FoundrMatch helps early-stage founders find the right co-founder based on skills, vision, and commitment. India first.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --black: #000000;
+  --white: #ffffff;
+  --gray: #888888;
+  --light-gray: #cccccc;
+  --border: rgba(255,255,255,0.12);
+  --input-bg: #0f0f0f;
+  --card-bg: #080808;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--black);
+  color: var(--white);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 48px;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.3s;
+}
+nav.scrolled { border-bottom-color: var(--border); }
+
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.logo-mark {
+  width: 28px; height: 28px; background: var(--white);
+  clip-path: polygon(0 0, 100% 0, 100% 65%, 65% 100%, 0 100%);
+}
+.logo-text { font-size: 15px; font-weight: 800; color: var(--white); letter-spacing: -0.5px; }
+
+.nav-links { display: flex; gap: 32px; list-style: none; align-items: center; }
+.nav-links a {
+  color: #999; text-decoration: none; font-size: 13px;
+  font-weight: 500; transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--white); }
+.nav-cta {
+  background: var(--white) !important; color: var(--black) !important;
+  padding: 9px 20px !important; font-weight: 700 !important;
+  font-size: 13px !important;
+}
+.nav-cta:hover { opacity: 0.85; }
+
+.hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  background: none; border: none; cursor: pointer; padding: 4px;
+}
+.hamburger span {
+  display: block; width: 22px; height: 2px; background: var(--white);
+  transition: all 0.3s;
+}
+.mobile-menu {
+  display: none; position: fixed; inset: 0; background: #000;
+  z-index: 99; flex-direction: column; align-items: center;
+  justify-content: center; gap: 40px;
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a {
+  color: var(--white); text-decoration: none;
+  font-size: 28px; font-weight: 800; letter-spacing: -1px;
+}
+.mobile-close {
+  position: absolute; top: 24px; right: 24px;
+  background: none; border: none; color: var(--white);
+  font-size: 28px; cursor: pointer;
+}
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.hero-left {
+  background: var(--black);
+  display: flex; flex-direction: column;
+  justify-content: center;
+  padding: 140px 60px 80px;
+  position: relative; z-index: 2;
+}
+
+.hero-left h1 {
+  font-size: clamp(46px, 5.2vw, 78px);
+  font-weight: 900; line-height: 1.0;
+  letter-spacing: -3px; margin-bottom: 24px;
+}
+.hero-left p {
+  font-size: 15px; color: var(--gray);
+  line-height: 1.7; max-width: 360px; margin-bottom: 36px;
+}
+.hero-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.btn { display: inline-block; text-decoration: none; }
+.btn-primary {
+  background: var(--white); color: var(--black);
+  border: 2px solid var(--white);
+  padding: 14px 28px; font-size: 14px; font-weight: 700;
+  cursor: pointer; transition: all 0.2s;
+  font-family: 'Inter', sans-serif; letter-spacing: -0.2px;
+}
+.btn-primary:hover { background: transparent; color: var(--white); }
+.btn-secondary {
+  background: transparent; color: var(--white);
+  border: 2px solid rgba(255,255,255,0.25);
+  padding: 14px 28px; font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+  font-family: 'Inter', sans-serif; letter-spacing: -0.2px;
+}
+.btn-secondary:hover { border-color: var(--white); }
+
+.hero-right {
+  position: relative; overflow: hidden;
+  background: #04040f;
+}
+.hero-glow {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 25% 65%, rgba(0,40,140,0.55) 0%, transparent 55%),
+    radial-gradient(ellipse at 75% 25%, rgba(80,0,120,0.4) 0%, transparent 50%),
+    radial-gradient(ellipse at 55% 85%, rgba(0,60,100,0.3) 0%, transparent 40%);
+}
+#candleCanvas {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+}
+.hero-video {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; opacity: 0.45; mix-blend-mode: screen;
+}
+.silhouettes {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 50%;
+  background: linear-gradient(to top, rgba(0,0,20,0.8) 0%, transparent 100%);
+}
+
+/* ── STATS ── */
+.stats-bar {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: #040404;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+}
+.stat-item {
+  padding: 56px 48px;
+  border-right: 1px solid var(--border);
+}
+.stat-item:last-child { border-right: none; }
+.stat-num {
+  font-size: 60px; font-weight: 900;
+  letter-spacing: -3px; color: var(--white);
+  display: block; line-height: 1; margin-bottom: 8px;
+}
+.stat-label { font-size: 13px; color: var(--gray); }
+
+/* ── SECTION ── */
+.section { padding: 100px 60px; }
+.section-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 3px;
+  color: #555; text-transform: uppercase; margin-bottom: 20px;
+  display: block;
+}
+.section-title {
+  font-size: clamp(36px, 4vw, 60px); font-weight: 900;
+  letter-spacing: -2.5px; line-height: 1.0; margin-bottom: 16px;
+}
+.section-sub {
+  font-size: 15px; color: var(--gray);
+  line-height: 1.7; max-width: 480px; margin-bottom: 60px;
+}
+
+/* ── HOW IT WORKS ── */
+.how-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 1px; background: var(--border);
+}
+.how-card {
+  background: var(--black); padding: 48px 40px;
+  transition: background 0.3s;
+}
+.how-card:hover { background: #0a0a0a; }
+.how-num {
+  font-size: 80px; font-weight: 900;
+  color: rgba(255,255,255,0.06); line-height: 1;
+  margin-bottom: 28px; letter-spacing: -5px;
+}
+.how-title { font-size: 17px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 12px; }
+.how-desc { font-size: 14px; color: var(--gray); line-height: 1.7; }
+
+/* ── FORM SECTION ── */
+.form-section {
+  background: #030303;
+  border-top: 1px solid var(--border);
+  padding: 100px 0;
+}
+.form-inner {
+  max-width: 1200px; margin: 0 auto;
+  padding: 0 60px;
+  display: grid; grid-template-columns: 380px 1fr;
+  gap: 80px; align-items: start;
+}
+.form-left { position: sticky; top: 120px; }
+.form-left h2 {
+  font-size: clamp(32px, 3.5vw, 52px); font-weight: 900;
+  letter-spacing: -2px; line-height: 1.05; margin-bottom: 16px;
+}
+.form-left p { font-size: 14px; color: var(--gray); line-height: 1.7; margin-top: 12px; }
+
+.profile-form { display: flex; flex-direction: column; gap: 18px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-group { display: flex; flex-direction: column; gap: 7px; }
+.form-group.full { grid-column: 1 / -1; }
+
+.form-group label {
+  font-size: 10px; font-weight: 700; letter-spacing: 2px;
+  color: #555; text-transform: uppercase;
+}
+.required-star { color: #666; }
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  background: var(--input-bg);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: var(--white); padding: 14px 16px;
+  font-size: 14px; font-family: 'Inter', sans-serif;
+  outline: none; transition: border-color 0.2s;
+  -webkit-appearance: none; border-radius: 0;
+}
+.form-group input::placeholder,
+.form-group textarea::placeholder { color: #444; }
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: rgba(255,255,255,0.35);
+}
+.form-group select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23555' stroke-width='1.5' fill='none'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px; cursor: pointer; }
+.form-group select option { background: #111; }
+.form-group textarea { min-height: 110px; resize: vertical; }
+
+/* Skills Tag Input */
+.skills-input-wrapper {
+  background: var(--input-bg);
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 10px 12px; display: flex;
+  flex-wrap: wrap; gap: 6px; align-items: center;
+  min-height: 52px; transition: border-color 0.2s; cursor: text;
+}
+.skills-input-wrapper:focus-within { border-color: rgba(255,255,255,0.35); }
+.skill-tag {
+  background: rgba(255,255,255,0.1); color: var(--white);
+  padding: 4px 10px 4px 12px; font-size: 12px; font-weight: 500;
+  display: flex; align-items: center; gap: 6px; border-radius: 2px;
+}
+.skill-tag button {
+  background: none; border: none; color: #888;
+  cursor: pointer; font-size: 14px; line-height: 1;
+  padding: 0; transition: color 0.15s;
+}
+.skill-tag button:hover { color: var(--white); }
+.skills-text-input {
+  background: none !important; border: none !important;
+  padding: 4px 4px !important; flex: 1; min-width: 120px;
+  font-size: 13px !important; color: var(--white) !important;
+  outline: none !important;
+}
+.skills-hint {
+  font-size: 11px; color: #444; margin-top: 5px;
+}
+
+/* Add skill buttons for mobile */
+.skills-suggestions {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+}
+.skill-suggest-btn {
+  background: transparent; border: 1px solid rgba(255,255,255,0.12);
+  color: #666; padding: 5px 12px; font-size: 11px;
+  cursor: pointer; font-family: 'Inter', sans-serif;
+  transition: all 0.15s; border-radius: 2px;
+}
+.skill-suggest-btn:hover { border-color: rgba(255,255,255,0.35); color: var(--white); }
+
+/* Error states */
+.field-error {
+  font-size: 11px; color: #ff6b6b; margin-top: 4px; display: none;
+}
+.form-group.has-error .form-group input,
+.form-group.has-error .form-group select,
+.form-group.has-error .skills-input-wrapper {
+  border-color: rgba(255,100,100,0.4);
+}
+.form-group.has-error .field-error { display: block; }
+
+.submit-btn {
+  background: var(--white); color: var(--black);
+  border: none; padding: 18px 36px;
+  font-size: 15px; font-weight: 800;
+  cursor: pointer; transition: opacity 0.2s;
+  font-family: 'Inter', sans-serif; letter-spacing: -0.3px;
+  margin-top: 8px; align-self: flex-start;
+  display: flex; align-items: center; gap: 8px;
+}
+.submit-btn:hover { opacity: 0.85; }
+.submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.spinner {
+  width: 16px; height: 16px;
+  border: 2px solid rgba(0,0,0,0.2);
+  border-top-color: #000; border-radius: 50%;
+  animation: spin 0.7s linear infinite; display: none;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.form-success {
+  display: none; background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.12);
+  padding: 24px 28px; margin-top: 16px;
+}
+.form-success p { font-size: 14px; color: #aaa; line-height: 1.7; }
+.form-success strong { color: var(--white); }
+.form-error-msg {
+  display: none; background: rgba(255,80,80,0.07);
+  border: 1px solid rgba(255,80,80,0.2);
+  padding: 14px 18px; margin-top: 12px;
+  font-size: 13px; color: #ff8080;
+}
+
+/* ── WAITLIST ── */
+.waitlist-section {
+  text-align: center; padding: 120px 60px;
+  border-top: 1px solid var(--border);
+  background: #000;
+}
+.waitlist-inner { max-width: 560px; margin: 0 auto; }
+.waitlist-inner h2 {
+  font-size: clamp(42px, 5vw, 72px); font-weight: 900;
+  letter-spacing: -3px; line-height: 1.0; margin-bottom: 16px;
+}
+.waitlist-inner p { font-size: 15px; color: var(--gray); margin-bottom: 40px; line-height: 1.6; }
+.waitlist-form { display: flex; max-width: 440px; margin: 0 auto; }
+.waitlist-form input {
+  flex: 1; background: #0f0f0f;
+  border: 1px solid rgba(255,255,255,0.1); border-right: none;
+  color: var(--white); padding: 16px 20px;
+  font-size: 14px; font-family: 'Inter', sans-serif; outline: none;
+}
+.waitlist-form input:focus { border-color: rgba(255,255,255,0.3); }
+.waitlist-form button {
+  background: var(--white); color: var(--black);
+  border: none; padding: 16px 28px; font-size: 14px;
+  font-weight: 700; cursor: pointer;
+  font-family: 'Inter', sans-serif; transition: opacity 0.2s;
+  white-space: nowrap;
+}
+.waitlist-form button:hover { opacity: 0.85; }
+.waitlist-form button:disabled { opacity: 0.5; }
+#waitlistMsg {
+  margin-top: 20px; font-size: 14px; display: none;
+}
+#waitlistMsg.success { color: #aaa; }
+#waitlistMsg.error { color: #ff8080; }
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 36px 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: #000;
+}
+footer p { font-size: 13px; color: #555; }
+.footer-links { display: flex; gap: 28px; }
+.footer-links a {
+  color: #555; text-decoration: none;
+  font-size: 13px; transition: color 0.2s;
+}
+.footer-links a:hover { color: var(--white); }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hero-left h1 { animation: fadeUp 0.7s ease forwards; }
+.hero-left p { animation: fadeUp 0.7s 0.1s ease both; }
+.hero-buttons { animation: fadeUp 0.7s 0.2s ease both; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  nav { padding: 18px 24px; }
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+
+  .hero { grid-template-columns: 1fr; min-height: auto; }
+  .hero-left {
+    padding: 100px 28px 64px;
+    min-height: 100vh; justify-content: flex-end;
+    padding-bottom: 60px;
+  }
+  .hero-right { height: 45vh; order: -1; }
+
+  .stats-bar { grid-template-columns: 1fr; }
+  .stat-item { border-right: none; border-bottom: 1px solid var(--border); padding: 36px 28px; }
+  .stat-item:last-child { border-bottom: none; }
+
+  .section { padding: 72px 28px; }
+  .how-grid { grid-template-columns: 1fr; }
+
+  .form-inner { grid-template-columns: 1fr; gap: 48px; padding: 0 28px; }
+  .form-left { position: static; }
+  .form-row { grid-template-columns: 1fr; }
+
+  .waitlist-section { padding: 80px 28px; }
+  .waitlist-form { flex-direction: column; }
+  .waitlist-form input { border-right: 1px solid rgba(255,255,255,0.1); border-bottom: none; }
+
+  footer { flex-direction: column; gap: 16px; padding: 32px 28px; text-align: center; }
+  .footer-links { justify-content: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="logo">
+    <div class="logo-mark"></div>
+    <span class="logo-text">foundrMatch</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#how">how it works</a></li>
+    <li><a href="#create-profile">create profile</a></li>
+    <li><a href="#waitlist" class="nav-cta">join waitlist</a></li>
+  </ul>
+  <button class="hamburger" onclick="openMenu()" aria-label="menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" onclick="closeMenu()">✕</button>
+  <a href="#how" onclick="closeMenu()">how it works</a>
+  <a href="#create-profile" onclick="closeMenu()">create profile</a>
+  <a href="#waitlist" onclick="closeMenu()">join waitlist</a>
+  <a href="/admin/" onclick="closeMenu()" style="font-size:18px;color:#555">admin</a>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-left">
+    <h1>hi. find your co-founder.</h1>
+    <p>we match early-stage founders with the right people — based on skills, vision, and commitment. no noise. just the right match.</p>
+    <div class="hero-buttons">
+      <a href="#create-profile" class="btn-primary btn">create profile</a>
+      <a href="#how" class="btn-secondary btn">how it works</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-glow"></div>
+    <canvas id="candleCanvas"></canvas>
+    <div class="silhouettes"></div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <span class="stat-num" data-target="50" data-current="0">0</span>
+    <span class="stat-label">profiles — MVP target</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num" data-target="10" data-current="0">0</span>
+    <span class="stat-label">co-founder matches to be made</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num" data-target="3" data-current="0">0</span>
+    <span class="stat-label">successful co-founder connections</span>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+  <span class="section-label">process</span>
+  <h2 class="section-title">simple. intentional. human.</h2>
+  <p class="section-sub">matching is manual so every introduction is thoughtful. no algorithm, no noise.</p>
+  <div class="how-grid">
+    <div class="how-card">
+      <div class="how-num">01</div>
+      <div class="how-title">create your profile</div>
+      <div class="how-desc">tell us your skills, what you're building, your commitment level, and who you're looking for. takes 3 minutes.</div>
+    </div>
+    <div class="how-card">
+      <div class="how-num">02</div>
+      <div class="how-title">we review + match</div>
+      <div class="how-desc">our team manually reviews every profile and identifies complementary matches — by skills, vision, and commitment.</div>
+    </div>
+    <div class="how-card">
+      <div class="how-num">03</div>
+      <div class="how-title">we introduce you</div>
+      <div class="how-desc">we make the warm intro via email or whatsapp. the rest is up to you and your new co-founder.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CREATE PROFILE FORM -->
+<div class="form-section" id="create-profile">
+  <div class="form-inner">
+    <div class="form-left">
+      <span class="section-label">your profile</span>
+      <h2>tell us about yourself.</h2>
+      <p>fill this out honestly. the more detail you give, the better the match we can make for you. india first, global next.</p>
+    </div>
+
+    <form class="profile-form" id="profileForm" novalidate>
+      <div class="form-row">
+        <div class="form-group" id="grp-name">
+          <label>name <span class="required-star">*</span></label>
+          <input type="text" id="f-name" placeholder="your full name" autocomplete="name">
+          <span class="field-error">name is required</span>
+        </div>
+        <div class="form-group" id="grp-location">
+          <label>location <span class="required-star">*</span></label>
+          <input type="text" id="f-location" placeholder="city, state" autocomplete="off">
+          <span class="field-error">location is required</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group" id="grp-email">
+          <label>email <span class="required-star">*</span></label>
+          <input type="email" id="f-email" placeholder="you@email.com" autocomplete="email">
+          <span class="field-error" id="email-error">valid email required</span>
+        </div>
+        <div class="form-group" id="grp-role">
+          <label>your role <span class="required-star">*</span></label>
+          <select id="f-role">
+            <option value="" disabled selected>select role</option>
+            <option>founder</option>
+            <option>developer</option>
+            <option>designer</option>
+            <option>operator / manager</option>
+            <option>sales / marketing</option>
+            <option>other</option>
+          </select>
+          <span class="field-error">please select your role</span>
+        </div>
+      </div>
+
+      <!-- SKILLS TAG INPUT -->
+      <div class="form-group full" id="grp-skills">
+        <label>skills <span class="required-star">*</span></label>
+        <div class="skills-input-wrapper" id="skillsWrapper" onclick="document.getElementById('skillInput').focus()">
+          <div id="skillTags"></div>
+          <input type="text" id="skillInput" class="skills-text-input"
+            placeholder="type a skill and press Enter or tap +"
+            autocomplete="off" autocorrect="off" autocapitalize="off">
+          <button type="button" onclick="addCurrentSkill()"
+            style="background:rgba(255,255,255,0.08);border:none;color:#888;width:28px;height:28px;font-size:18px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:2px;">+</button>
+        </div>
+        <span class="skills-hint">type skill → press Enter or tap + &nbsp;|&nbsp; tap × to remove</span>
+        <div class="skills-suggestions">
+          <button type="button" class="skill-suggest-btn" onclick="addSkill('product')">product</button>
+          <button type="button" class="skill-suggest-btn" onclick="addSkill('engineering')">engineering</button>
+          <button type="button" class="skill-suggest-btn" onclick="addSkill('design')">design</button>
+          <button type="button" class="skill-suggest-btn" onclick="addSkill('sales')">sales</button>
+          <button type="button" class="skill-suggest-btn" onclick="addSkill('marketing')">marketing</button>
+          <button type="button" class="skill-suggest-btn" onclick="addSkill('finance')">finance</button>
+          <button type="button" class="skill-suggest-btn" onclick="addSkill('growth')">growth</button>
+          <button type="button" class="skill-suggest-btn" onclick="addSkill('operations')">operations</button>
+        </div>
+        <span class="field-error" id="skills-error">add at least one skill</span>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group" id="grp-experience">
+          <label>experience level <span class="required-star">*</span></label>
+          <select id="f-experience">
+            <option value="" disabled selected>select level</option>
+            <option>student / fresher</option>
+            <option>1–3 years</option>
+            <option>3–5 years</option>
+            <option>5+ years</option>
+          </select>
+          <span class="field-error">required</span>
+        </div>
+        <div class="form-group" id="grp-stage">
+          <label>startup stage <span class="required-star">*</span></label>
+          <select id="f-stage">
+            <option value="" disabled selected>your current stage</option>
+            <option>idea stage</option>
+            <option>building MVP</option>
+            <option>launched — pre-revenue</option>
+            <option>launched — revenue</option>
+            <option>not started yet</option>
+          </select>
+          <span class="field-error">required</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>industry interest</label>
+          <input type="text" id="f-industry" placeholder="e.g. fintech, edtech, SaaS, health">
+        </div>
+        <div class="form-group" id="grp-commitment">
+          <label>commitment level <span class="required-star">*</span></label>
+          <select id="f-commitment">
+            <option value="" disabled selected>how committed?</option>
+            <option>full-time (quit job ready)</option>
+            <option>part-time (nights & weekends)</option>
+            <option>exploring — not committed yet</option>
+          </select>
+          <span class="field-error">required</span>
+        </div>
+      </div>
+
+      <div class="form-group full" id="grp-lookingFor">
+        <label>looking for <span class="required-star">*</span></label>
+        <select id="f-lookingFor">
+          <option value="" disabled selected>what kind of co-founder?</option>
+          <option>technical co-founder (developer / engineer)</option>
+          <option>business co-founder (sales / growth)</option>
+          <option>design co-founder</option>
+          <option>product co-founder</option>
+          <option>any — open to the right person</option>
+        </select>
+        <span class="field-error">required</span>
+      </div>
+
+      <div class="form-group full">
+        <label>what you're building / your bio</label>
+        <textarea id="f-bio" placeholder="tell us what you're working on or what you want to build. be specific — a better description = a better match."></textarea>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">
+        <span id="submitText">submit profile →</span>
+        <div class="spinner" id="submitSpinner"></div>
+      </button>
+
+      <div class="form-success" id="formSuccess">
+        <p><strong>✓ profile submitted.</strong><br>we'll review it and reach out when we find a strong match. check your email inbox.</p>
+      </div>
+      <div class="form-error-msg" id="formErrorMsg"></div>
+    </form>
+  </div>
+</div>
+
+<!-- WAITLIST -->
+<div class="waitlist-section" id="waitlist">
+  <div class="waitlist-inner">
+    <span class="section-label" style="display:block;margin-bottom:20px">waitlist</span>
+    <h2>not ready yet?</h2>
+    <p>join the waitlist and we'll reach out when we launch fully. india first, global next.</p>
+    <div class="waitlist-form">
+      <input type="email" id="waitlistEmail" placeholder="your@email.com">
+      <button onclick="joinWaitlist()" id="waitlistBtn">join waitlist</button>
+    </div>
+    <div id="waitlistMsg"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2024 foundrMatch — india first, global next.</p>
+  <div class="footer-links">
+    <a href="mailto:hello@foundrmatch.in">contact</a>
+    <a href="#create-profile">create profile</a>
+    <a href="#waitlist">join waitlist</a>
+    <a href="/admin/" style="color:#333">admin</a>
+  </div>
+</footer>
+
+<script>
+// ── MOBILE MENU ──
+function openMenu() { document.getElementById('mobileMenu').classList.add('open'); }
+function closeMenu() { document.getElementById('mobileMenu').classList.remove('open'); }
+
+// ── NAV SCROLL ──
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+});
+
+// ── CANDLE CANVAS ──
+(function() {
+  const canvas = document.getElementById('candleCanvas');
+  const ctx = canvas.getContext('2d');
+  const candles = [];
+
+  function resize() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  for (let i = 0; i < 22; i++) {
+    candles.push({
+      x: Math.random(), y: 0.45 + Math.random() * 0.5,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.8 + Math.random() * 1.5,
+      size: 2 + Math.random() * 3,
+    });
+  }
+
+  function draw(ts) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    candles.forEach(c => {
+      const flicker = 0.6 + 0.4 * Math.sin(ts * 0.001 * c.speed + c.phase);
+      const x = c.x * canvas.width;
+      const y = c.y * canvas.height;
+      const r = c.size * flicker;
+      const grad = ctx.createRadialGradient(x, y, 0, x, y, r * 8);
+      grad.addColorStop(0, `rgba(255,200,80,${0.9 * flicker})`);
+      grad.addColorStop(0.3, `rgba(255,140,30,${0.4 * flicker})`);
+      grad.addColorStop(1, 'rgba(255,80,0,0)');
+      ctx.beginPath();
+      ctx.arc(x, y, r * 8, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+
+// ── STATS COUNTER ──
+const statNums = document.querySelectorAll('.stat-num[data-target]');
+const statsObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const el = entry.target;
+      const target = parseInt(el.dataset.target);
+      let current = 0;
+      const step = target / 35;
+      const timer = setInterval(() => {
+        current = Math.min(current + step, target);
+        el.textContent = Math.round(current);
+        if (current >= target) clearInterval(timer);
+      }, 35);
+      statsObserver.unobserve(el);
+    }
+  });
+}, { threshold: 0.5 });
+statNums.forEach(el => statsObserver.observe(el));
+
+// ── SKILLS TAG INPUT ──
+let skills = [];
+
+document.getElementById('skillInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') { e.preventDefault(); addCurrentSkill(); }
+  if (e.key === 'Backspace' && this.value === '' && skills.length > 0) {
+    removeSkill(skills.length - 1);
+  }
+});
+
+// Also handle mobile "Go" / "Done" key
+document.getElementById('skillInput').addEventListener('keypress', function(e) {
+  if (e.key === 'Enter' || e.keyCode === 13) { e.preventDefault(); addCurrentSkill(); }
+});
+
+function addCurrentSkill() {
+  const input = document.getElementById('skillInput');
+  const val = input.value.trim().replace(/,/g, '');
+  if (val) { addSkill(val); input.value = ''; }
+  input.focus();
+}
+
+function addSkill(name) {
+  const clean = name.trim().toLowerCase();
+  if (!clean || skills.includes(clean)) return;
+  skills.push(clean);
+  renderSkills();
+}
+
+function removeSkill(index) {
+  skills.splice(index, 1);
+  renderSkills();
+}
+
+function renderSkills() {
+  const container = document.getElementById('skillTags');
+  container.innerHTML = '';
+  skills.forEach((skill, i) => {
+    const tag = document.createElement('div');
+    tag.className = 'skill-tag';
+    tag.innerHTML = `${skill}<button type="button" onclick="removeSkill(${i})" aria-label="remove">×</button>`;
+    container.appendChild(tag);
+  });
+}
+
+// ── FORM VALIDATION ──
+function validateForm() {
+  let valid = true;
+  const fields = [
+    { id: 'grp-name', input: 'f-name', check: v => v.trim().length > 1 },
+    { id: 'grp-location', input: 'f-location', check: v => v.trim().length > 1 },
+    { id: 'grp-email', input: 'f-email', check: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) },
+    { id: 'grp-role', input: 'f-role', check: v => v !== '' },
+    { id: 'grp-experience', input: 'f-experience', check: v => v !== '' },
+    { id: 'grp-stage', input: 'f-stage', check: v => v !== '' },
+    { id: 'grp-commitment', input: 'f-commitment', check: v => v !== '' },
+    { id: 'grp-lookingFor', input: 'f-lookingFor', check: v => v !== '' },
+  ];
+
+  fields.forEach(({ id, input, check }) => {
+    const grp = document.getElementById(id);
+    const el = document.getElementById(input);
+    const ok = check(el.value);
+    grp.classList.toggle('has-error', !ok);
+    if (!ok) valid = false;
+  });
+
+  // Skills
+  const skillsGrp = document.getElementById('grp-skills');
+  if (skills.length === 0) {
+    skillsGrp.classList.add('has-error');
+    valid = false;
+  } else {
+    skillsGrp.classList.remove('has-error');
+  }
+
+  return valid;
+}
+
+// ── FORM SUBMIT ──
+document.getElementById('profileForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  if (!validateForm()) {
+    document.querySelector('.form-group.has-error')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  const btn = document.getElementById('submitBtn');
+  const spinner = document.getElementById('submitSpinner');
+  const text = document.getElementById('submitText');
+  const errorMsg = document.getElementById('formErrorMsg');
+
+  btn.disabled = true;
+  spinner.style.display = 'block';
+  text.textContent = 'submitting...';
+  errorMsg.style.display = 'none';
+
+  const payload = {
+    name: document.getElementById('f-name').value.trim(),
+    email: document.getElementById('f-email').value.trim(),
+    location: document.getElementById('f-location').value.trim(),
+    role: document.getElementById('f-role').value,
+    skills: skills,
+    experience: document.getElementById('f-experience').value,
+    stage: document.getElementById('f-stage').value,
+    industry: document.getElementById('f-industry').value.trim(),
+    commitment: document.getElementById('f-commitment').value,
+    lookingFor: document.getElementById('f-lookingFor').value,
+    bio: document.getElementById('f-bio').value.trim(),
+  };
+
+  try {
+    const res = await fetch('/api/submit-profile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+
+    if (res.ok && data.success) {
+      document.getElementById('formSuccess').style.display = 'block';
+      text.textContent = '✓ submitted';
+      this.reset();
+      skills = [];
+      renderSkills();
+    } else {
+      throw new Error(data.error || 'Something went wrong');
+    }
+  } catch (err) {
+    errorMsg.textContent = err.message;
+    errorMsg.style.display = 'block';
+    btn.disabled = false;
+    spinner.style.display = 'none';
+    text.textContent = 'submit profile →';
+  }
+});
+
+// ── WAITLIST ──
+async function joinWaitlist() {
+  const email = document.getElementById('waitlistEmail').value.trim();
+  const msg = document.getElementById('waitlistMsg');
+  const btn = document.getElementById('waitlistBtn');
+
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    msg.className = 'error'; msg.style.display = 'block';
+    msg.textContent = 'please enter a valid email address.';
+    return;
+  }
+
+  btn.disabled = true; btn.textContent = '...';
+
+  try {
+    const res = await fetch('/api/join-waitlist', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    const data = await res.json();
+
+    msg.style.display = 'block';
+    if (res.ok && data.success) {
+      msg.className = 'success';
+      msg.textContent = "✓ you're on the list. we'll reach out soon.";
+      document.getElementById('waitlistEmail').value = '';
+    } else {
+      msg.className = 'error';
+      msg.textContent = data.error || 'something went wrong.';
+      btn.disabled = false; btn.textContent = 'join waitlist';
+    }
+  } catch {
+    msg.className = 'error'; msg.textContent = 'connection error. try again.';
+    msg.style.display = 'block';
+    btn.disabled = false; btn.textContent = 'join waitlist';
+  }
+}
+
+document.getElementById('waitlistEmail').addEventListener('keypress', e => {
+  if (e.key === 'Enter') joinWaitlist();
+});
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+  });
+});
+</script>
+</body>
+</html>
